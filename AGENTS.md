@@ -75,6 +75,9 @@ Tests run a real Neo4j container through `RDFStoreTestExtension`: each test clas
 `src/test/resources`, converts the database and queries the result with SPARQL in an in-memory RDF4J store. Don't
 mock Neo4j or the converter. Assertions use JUnit `Assertions`.
 
+Before the import, the extension parses every converted file with Apache Jena's strict parser. RDF4J both writes and
+reads the Turtle, so only a second library catches output that RDF4J accepts but others reject.
+
 Features that only Neo4j Enterprise supports, such as native vectors, get unit tests without a database (see
 `VectorConversionUnitTest`), so running the tests never requires an Enterprise license.
 
@@ -127,8 +130,6 @@ Use `target/neo2rdf-X.Y.Z.zip`, which the script built with the new version:
 - `neo2rdf.bat --version` on Windows, since the script only runs `neo2rdf.sh`
 - a `dump` against a real database, such as a local Neo4j or Aura
 - if the required Java version changed: start it with the previous Java version and check that the error is readable
-- if the RDF output changed: parse a dump with a second RDF library, for example `riot --validate out.ttl` from
-  Apache Jena; the tests read the output only with RDF4J, which also wrote it
 - if vector conversion changed: convert a native `vector(...)` property on Neo4j Enterprise or Aura
 
 ### Undo a release that isn't pushed
