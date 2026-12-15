@@ -96,8 +96,9 @@ written for users. Those bullets become the release notes.
 ## Releasing
 
 A release is an annotated `vX.Y.Z` tag on `master`. Pushing it starts `.github/workflows/release.yml`, which builds
-the zip and publishes it on the GitHub releases page. [scripts/release.sh](scripts/release.sh) does everything before
-the push.
+the zip and publishes it on the GitHub releases page, with the version's section of `build-resources/CHANGELOG.md` as
+release notes. If that section is missing, the workflow shows a warning and the release body stays empty.
+[scripts/release.sh](scripts/release.sh) does everything before the push.
 
 Before you start, check:
 

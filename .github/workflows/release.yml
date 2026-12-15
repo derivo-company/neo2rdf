@@ -13,6 +13,14 @@ jobs:
 
       - uses: ./.github/workflows/mvn-setup
 
+      # a missing section only leaves the release body empty, so the zip is still published
+      - name: Extract release notes from changelog
+        run: |
+          awk -v version="${VERSION#v}" '/^## / { in_section = ($2 == version); next } in_section' build-resources/CHANGELOG.md > release-notes.md
+          if [ -z "$(tr -d '[:space:]' < release-notes.md)" ]; then
+            echo "::warning::No section for ${VERSION#v} in build-resources/CHANGELOG.md; the release body stays empty."
+          fi
+
       - name: Build with Maven
         run: mvn --no-transfer-progress -B package --file pom.xml -Dchangelist=${CHANGELIST}
 
@@ -23,5 +31,6 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v1
         with:
+          body_path: release-notes.md
           files: |
             ${{ env.build_path }}
