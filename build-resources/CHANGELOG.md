@@ -1,4 +1,4 @@
-## Unreleased
+## 4.0.0 (2026-12-15)
 
 - Breaking change: Project has been upgraded and now requires Java 25 to run.
 - New feature: Added support for RDF 1.2 / RDF4J 6.0.0 Triple Terms (`RDF_12_TRIPLE_TERM`) and W3C RDF 1.2 Basic
