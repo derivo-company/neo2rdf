@@ -24,6 +24,10 @@ import de.derivo.neo2rdf.Neo4jTestDBStub;
 import de.derivo.neo2rdf.TestUtil;
 import de.derivo.neo2rdf.conversion.Neo4jDBToTurtle;
 import de.derivo.neo2rdf.conversion.config.ConversionConfig;
+import org.apache.jena.riot.Lang;
+import org.apache.jena.riot.RDFParser;
+import org.apache.jena.riot.system.ErrorHandlerFactory;
+import org.apache.jena.riot.system.StreamRDFLib;
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
@@ -116,11 +120,25 @@ public class RDFStoreTestExtension extends RDF4JInMemoryStore
             throw new RuntimeException("Could not create output file for Turtle export", e);
         }
 
+        // before materializeDataset, which overwrites the file with RDF4J output
+        parseStrictlyWithJena(outputFile);
+
         if (rdfsReasoning) {
             materializeDataset(outputFile, outputFile);
         }
 
         this.importData(List.of(outputFile));
+    }
+
+    /**
+     * RDF4J writes the Turtle and reads it back for the SPARQL assertions, so it would accept its own mistakes.
+     * Jena's strict parser fails the test on any syntax error or warning, e.g. in RDF 1.2 triple terms.
+     */
+    private static void parseStrictlyWithJena(File turtleFile) {
+        RDFParser.source(turtleFile.toPath())
+                .lang(Lang.TURTLE)
+                .errorHandler(ErrorHandlerFactory.errorHandlerStrict)
+                .parse(StreamRDFLib.sinkNull());
     }
 
     public Neo4jTestDBStub getNeo4jDBConnector() {
