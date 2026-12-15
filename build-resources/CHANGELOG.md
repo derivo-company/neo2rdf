@@ -5,9 +5,8 @@
   Encoding / Proposition Form (`RDF_INTEROPERABILITY_VOCABULARY`).
 - New feature: Option `--sequenceConversionTypeBlacklist` can now be used to specify Neo4j properties whose sequence
   values will be converted into RDF using the alternate sequence conversion strategy (e.g. `SEPARATE_LITERALS` when
-  global
-  setting is `RDF_COLLECTION`, or vice versa).
-- Updated Java dependencies to their latest versions, including RDF4J to 6.0.0 and Neo4j Java driver to 6.1.0.
+  global setting is `RDF_COLLECTION`, or vice versa).
+- Updated Java dependencies to their latest versions, including RDF4J to 6.1.0 and Neo4j Java driver to 6.5.0.
 
 ## 3.1.0 (2026-03-31)
 
