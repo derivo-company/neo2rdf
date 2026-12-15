@@ -72,10 +72,14 @@ public class ConversionOptions {
             description = """
                     The reification vocabulary defines how a quadruple (sbj, pred, obj, statementID) should be reified.
                     Options:
-                     - `RDF_REIFICATION`: uses the RDF reification vocabulary, i.e.,  rdf:Statement, rdf:subject, rdf:predicate, and rdf:object
+                     - `RDF_REIFICATION`: uses the RDF reification vocabulary, i.e., rdf:Statement, rdf:subject, rdf:predicate, and rdf:object
                         (cf. https://www.w3.org/TR/rdf11-mt/#reification)
-                     - `OWL_REIFICATION`: uses the OWL vocabulary, i.e.,  owl:Axiom, rdf:annotatedSource, owl:annotatedProperty, and owl:annotatedTarget
-                     (cf. https://www.w3.org/TR/owl2-quick-reference/#Annotations)
+                     - `OWL_REIFICATION`: uses the OWL vocabulary, i.e., owl:Axiom, owl:annotatedSource, owl:annotatedProperty, and owl:annotatedTarget
+                        (cf. https://www.w3.org/TR/owl2-quick-reference/#Annotations)
+                     - `RDF_INTEROPERABILITY_VOCABULARY`: uses the RDF 1.2 Basic Encoding / interoperability vocabulary, i.e., rdf:PropositionForm, rdf:propositionFormSubject, rdf:propositionFormPredicate, and rdf:propositionFormObject
+                        (cf. https://www.w3.org/TR/rdf12-interop/#sec-basic-encoding)
+                     - `RDF_12_TRIPLE_TERM`: uses native RDF 1.2 triple terms and rdf:reifies, i.e., reifier rdf:reifies <<( s p o )>>
+                        (cf. https://www.w3.org/TR/rdf12-concepts/#section-triple-terms-reification)
                     """)
     private ReificationVocabulary reificationVocabulary = ReificationVocabulary.OWL_REIFICATION;
 
@@ -108,6 +112,15 @@ public class ConversionOptions {
                     - `SEPARATE_LITERALS`: Neo4j sequences are converted into separate assertions, e.g., (x { has: [1, 2] }) is converted to (:x, :has, 1) and (:x, :has, 2).
                     """)
     private SequenceConversionType sequenceConversionType = SequenceConversionType.RDF_COLLECTION;
+
+    @CommandLine.Option(names = {"--sequenceConversionTypeBlacklist"},
+            description = """
+                    The "sequenceConversionType" setting controls the way each Neo4j sequence (LIST) is converted into RDF.
+                    Using this option, the blacklisted Neo4j properties will be converted using the other method (e.g., `SEPARATE_LITERALS` when the global setting is `RDF_COLLECTION`, or vice versa).
+                    The intended usage is to limit the RDF collection encoding to properties where values are repeated and/or order matters.
+                    """,
+            split = ",")
+    private List<String> sequenceConversionTypeBlacklist = new ArrayList<>();
 
     @CommandLine.Option(names = {"--vectorConversionType"}, description = """
             Options:
@@ -155,6 +168,7 @@ public class ConversionOptions {
             builder.setReifyRelationships(reifyRelationships);
             builder.setRelationshipTypeReificationBlacklist(relationshipTypeReificationBlacklist);
             builder.setSequenceConversionType(sequenceConversionType);
+            builder.setSequenceConversionTypeBlacklist(sequenceConversionTypeBlacklist);
             builder.setVectorConversionType(vectorConversionType);
             builder.setDerivePropertyHierarchyByRelationshipSubsetCheck(
                     derivePropertyHierarchyByRelationshipSubsetCheck);

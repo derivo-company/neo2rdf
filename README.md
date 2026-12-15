@@ -17,7 +17,7 @@ as Memgraph.
 
 ## Installation & Quickstart
 
-Neo2RDF requires Java 21 or higher. To get started, download the latest zip file from
+Neo2RDF requires Java 25 or higher. To get started, download the latest zip file from
 the [releases page](https://github.com/derivo-company/neo2rdf/releases), which contains the executable JAR with all
 dependencies as well as Bash and Batch startup scripts. Unpack the archive to your preferred location and add
 the directory to your PATH environment variable in case you want to invoke the Neo2RDF scripts from any location.
@@ -111,7 +111,9 @@ SYNOPSIS
        -o=<outputPath> [--password=<dbPassword>]
        [--reificationVocabulary=<reificationVocabulary>]
        [--schemaOutputPath=<schemaOutputPath>]
-       [--sequenceConversionType=<sequenceConversionType>] [-u=<dbUser>] --uri=<dbURI>
+       [--sequenceConversionType=<sequenceConversionType>]
+       [--sequenceConversionTypeBlacklist=<sequenceConversionTypeBlacklist>[,
+       <sequenceConversionTypeBlacklist>...]]... [-u=<dbUser>] --uri=<dbURI>
        [--vectorConversionType=<vectorConversionType>]
        [--relationshipTypeReificationBlacklist=<relationshipTypeReificationBlacklist>[,
        <relationshipTypeReificationBlacklist>...]]...
@@ -173,6 +175,13 @@ OPTIONS
 	   •   OWL_REIFICATION: uses the OWL vocabulary, i.e.,	owl:Axiom,
 	       rdf:annotatedSource, owl:annotatedProperty, and owl:annotatedTarget
 		   (cf. https://www.w3.org/TR/owl2-quick-reference/#Annotations)
+	   •   RDF_INTEROPERABILITY_VOCABULARY: uses the RDF 1.2 Basic Encoding / interoperability
+	       vocabulary, i.e., rdf:PropositionForm, rdf:propositionFormSubject, rdf:propositionFormPredicate,
+	       and rdf:propositionFormObject
+		   (cf. https://www.w3.org/TR/rdf12-interop/#sec-basic-encoding)
+	   •   RDF_12_TRIPLE_TERM: uses native RDF 1.2 triple terms and rdf:reifies, i.e.,
+	       reifier rdf:reifies <<( s p o )>>
+		   (cf. https://www.w3.org/TR/rdf12-concepts/#section-triple-terms-reification)
 
 		   Default: OWL_REIFICATION
 
@@ -210,6 +219,17 @@ OPTIONS
 
 		   Default: RDF_COLLECTION
 
+       --sequenceConversionTypeBlacklist=<sequenceConversionTypeBlacklist>[,<sequenceConversionTypeBlacklist>...]
+	   The "sequenceConversionType" setting controls the way each Neo4j sequence (LIST)
+	   is converted into RDF.
+	   Using this option, the blacklisted Neo4j properties will be converted using
+	   the other method (e.g., SEPARATE_LITERALS when the global setting is
+	   RDF_COLLECTION, or vice versa).
+	   The intended usage is to limit the rdf collection encoding to the properties
+	   where values are repeated and/or order matters.
+
+	       Default: []
+
        -u, --user=<dbUser>
 	   The username for the database instance.
 
@@ -242,7 +262,9 @@ SYNOPSIS
        [--basePrefix=<basePrefix>] [-cfg=<conversionConfigFile>] -db=<databaseName>
        -p=<port> [--password=<dbPassword>] [--reificationVocabulary=<reificationVocabulary>]
        [--schemaOutputPath=<schemaOutputPath>]
-       [--sequenceConversionType=<sequenceConversionType>] [-t=<numberOfServerThreads>]
+       [--sequenceConversionType=<sequenceConversionType>]
+       [--sequenceConversionTypeBlacklist=<sequenceConversionTypeBlacklist>[,
+       <sequenceConversionTypeBlacklist>...]]... [-t=<numberOfServerThreads>]
        [-u=<dbUser>] --uri=<dbURI>
        [--vectorConversionType=<vectorConversionType>]
        [--relationshipTypeReificationBlacklist=<relationshipTypeReificationBlacklist>[,
@@ -306,6 +328,13 @@ OPTIONS
 	   •   OWL_REIFICATION: uses the OWL vocabulary, i.e.,	owl:Axiom,
 	       rdf:annotatedSource, owl:annotatedProperty, and owl:annotatedTarget
 		   (cf. https://www.w3.org/TR/owl2-quick-reference/#Annotations)
+	   •   RDF_INTEROPERABILITY_VOCABULARY: uses the RDF 1.2 Basic Encoding / interoperability
+	       vocabulary, i.e., rdf:PropositionForm, rdf:propositionFormSubject, rdf:propositionFormPredicate,
+	       and rdf:propositionFormObject
+		   (cf. https://www.w3.org/TR/rdf12-interop/#sec-basic-encoding)
+	   •   RDF_12_TRIPLE_TERM: uses native RDF 1.2 triple terms and rdf:reifies, i.e.,
+	       reifier rdf:reifies <<( s p o )>>
+		   (cf. https://www.w3.org/TR/rdf12-concepts/#section-triple-terms-reification)
 
 		   Default: OWL_REIFICATION
 
@@ -338,6 +367,17 @@ OPTIONS
 	       e.g., (x { has: [1, 2] }) is converted to (:x, :has, 1) and (:x, :has, 2).
 
 		   Default: RDF_COLLECTION
+
+       --sequenceConversionTypeBlacklist=<sequenceConversionTypeBlacklist>[,<sequenceConversionTypeBlacklist>...]
+	   The "sequenceConversionType" setting controls the way each Neo4j sequence (LIST)
+	   is converted into RDF.
+	   Using this option, the blacklisted Neo4j properties will be converted using
+	   the other method (e.g., SEPARATE_LITERALS when the global setting is
+	   RDF_COLLECTION, or vice versa).
+	   The intended usage is to limit the rdf collection encoding to the properties
+	   where values are repeated and/or order matters.
+
+	       Default: []
 
        -t, --numberOfServerThreads=<numberOfServerThreads>
 	   Default: 2
