@@ -60,19 +60,17 @@ if [ -z "$(echo "$RELEASE_NOTES" | tr -d '[:space:]')" ]; then
 fi
 
 echo "Building and testing ..."
-mvn --no-transfer-progress -B clean package
+# -Drevision builds the new version without editing pom.xml before all checks passed
+mvn --no-transfer-progress -B clean package -Drevision="$VERSION"
 
 # The tests call the CLI class directly. This runs the zip that users download:
 # start script, shaded jar and the version in its manifest.
-# Still the previous version here; the bump follows after all checks passed.
-ZIP_NAME=$(basename target/neo2rdf-*.zip .zip)
-PACKAGED_VERSION=${ZIP_NAME#neo2rdf-}
 SMOKE_DIR=$(mktemp -d)
-unzip -q "target/$ZIP_NAME.zip" -d "$SMOKE_DIR"
-PRINTED_VERSION=$("$SMOKE_DIR/$ZIP_NAME/neo2rdf.sh" --version)
+unzip -q "target/neo2rdf-$VERSION.zip" -d "$SMOKE_DIR"
+PRINTED_VERSION=$("$SMOKE_DIR/neo2rdf-$VERSION/neo2rdf.sh" --version)
 rm -rf "$SMOKE_DIR"
-if [ "$PRINTED_VERSION" != "$PACKAGED_VERSION" ]; then
-    echo "Packaged neo2rdf.sh printed '$PRINTED_VERSION', expected '$PACKAGED_VERSION'." >&2
+if [ "$PRINTED_VERSION" != "$VERSION" ]; then
+    echo "Packaged neo2rdf.sh printed '$PRINTED_VERSION', expected '$VERSION'." >&2
     exit 1
 fi
 

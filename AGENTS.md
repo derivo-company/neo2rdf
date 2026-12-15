@@ -110,8 +110,9 @@ version, anything else the patch version.
 scripts/release.sh 4.0.0
 ```
 
-The script stops before changing anything if a check fails. It runs `mvn clean package`, unpacks the zip and checks
-that `neo2rdf.sh --version` prints the zip's version. Then it creates `release/v4.0.0`, sets the version in
+The script stops before changing anything if a check fails. It runs `mvn clean package -Drevision=4.0.0`, which
+builds the new version without editing `pom.xml`, unpacks the zip and checks that `neo2rdf.sh --version` prints
+`4.0.0`. Then it creates `release/v4.0.0`, sets the version in
 `pom.xml`, renames `## Unreleased` to `## 4.0.0 (<date>)`, merges into `master`, tags with the changelog notes,
 merges the tag into `develop`, deletes the release branch and asks before running
 `git push github master develop v4.0.0`.
@@ -121,7 +122,7 @@ were created, the manual checks below, and the push command for the person to ru
 
 ### Manual checks before pushing
 
-Use the zip in `target/`:
+Use `target/neo2rdf-X.Y.Z.zip`, which the script built with the new version:
 
 - `neo2rdf.bat --version` on Windows, since the script only runs `neo2rdf.sh`
 - a `dump` against a real database, such as a local Neo4j or Aura
